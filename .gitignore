@@ -2,6 +2,10 @@
 target/
 *.class
 
+# Persistent local database files and secrets
+data/
+application-local.properties
+
 # Log files
 *.log
 

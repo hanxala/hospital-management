@@ -1,6 +1,8 @@
 package com.hospital;
 
+import com.hospital.config.DatabaseSeedInitializer;
 import com.hospital.dao.AuditLogDao;
+import com.hospital.dao.DoctorDao;
 import com.hospital.dao.PerformanceLogDao;
 import com.hospital.model.Bill;
 import com.hospital.model.Patient;
@@ -28,6 +30,12 @@ class HospitalBillingApplicationTests {
 
     @Autowired
     private PerformanceLogDao performanceLogDao;
+
+    @Autowired
+    private DoctorDao doctorDao;
+
+    @Autowired
+    private DatabaseSeedInitializer databaseSeedInitializer;
 
     @Test
     void contextLoads() {
@@ -77,5 +85,15 @@ class HospitalBillingApplicationTests {
         // 5. Verify AOP Service Performance Monitoring Aspect captured execution
         int perfLogsCount = performanceLogDao.findRecent(10).size();
         assertTrue(perfLogsCount > 0, "Spring AOP ServicePerformanceAspect should record service method execution times");
+    }
+
+    @Test
+    void testDatabaseSeedInitializerIsIdempotent() {
+        int initialDoctors = doctorDao.count();
+        assertTrue(initialDoctors > 0, "Initial seed data should be present");
+
+        // Re-running initializer on an already-populated database must skip seeding without errors or duplicates
+        databaseSeedInitializer.run(null);
+        assertEquals(initialDoctors, doctorDao.count(), "Re-running seed initializer should preserve existing records without duplicating them");
     }
 }

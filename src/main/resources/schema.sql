@@ -1,16 +1,7 @@
--- Drop existing tables to ensure clean initialization
-DROP TABLE IF EXISTS bill_items;
-DROP TABLE IF EXISTS bills;
-DROP TABLE IF EXISTS lab_orders;
-DROP TABLE IF EXISTS lab_catalog;
-DROP TABLE IF EXISTS consultations;
-DROP TABLE IF EXISTS doctors;
-DROP TABLE IF EXISTS patients;
-DROP TABLE IF EXISTS audit_logs;
-DROP TABLE IF EXISTS performance_logs;
+-- Create tables only if they do not already exist (preserves persisted data across restarts)
 
 -- Patient Registration Table
-CREATE TABLE patients (
+CREATE TABLE IF NOT EXISTS patients (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     patient_uhid VARCHAR(50) UNIQUE NOT NULL,
     first_name VARCHAR(100) NOT NULL,
@@ -28,7 +19,7 @@ CREATE TABLE patients (
 );
 
 -- Doctors Table
-CREATE TABLE doctors (
+CREATE TABLE IF NOT EXISTS doctors (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     specialization VARCHAR(100) NOT NULL,
@@ -40,7 +31,7 @@ CREATE TABLE doctors (
 );
 
 -- Doctor Consultation Records
-CREATE TABLE consultations (
+CREATE TABLE IF NOT EXISTS consultations (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     patient_id BIGINT NOT NULL,
     doctor_id BIGINT NOT NULL,
@@ -56,7 +47,7 @@ CREATE TABLE consultations (
 );
 
 -- Laboratory Test Catalog (Master)
-CREATE TABLE lab_catalog (
+CREATE TABLE IF NOT EXISTS lab_catalog (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     test_code VARCHAR(50) UNIQUE NOT NULL,
     test_name VARCHAR(150) NOT NULL,
@@ -66,7 +57,7 @@ CREATE TABLE lab_catalog (
 );
 
 -- Laboratory Orders and Charges
-CREATE TABLE lab_orders (
+CREATE TABLE IF NOT EXISTS lab_orders (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     patient_id BIGINT NOT NULL,
     test_id BIGINT NOT NULL,
@@ -82,7 +73,7 @@ CREATE TABLE lab_orders (
 );
 
 -- Billing and Invoicing
-CREATE TABLE bills (
+CREATE TABLE IF NOT EXISTS bills (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     bill_number VARCHAR(50) UNIQUE NOT NULL,
     patient_id BIGINT NOT NULL,
@@ -107,7 +98,7 @@ CREATE TABLE bills (
 );
 
 -- Detailed Items on Each Bill
-CREATE TABLE bill_items (
+CREATE TABLE IF NOT EXISTS bill_items (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     bill_id BIGINT NOT NULL,
     item_type VARCHAR(50) NOT NULL,
@@ -119,7 +110,7 @@ CREATE TABLE bill_items (
 );
 
 -- AOP Audit Log Table (Tracks Billing Operations and Transactions)
-CREATE TABLE audit_logs (
+CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     action VARCHAR(100) NOT NULL,
     entity_name VARCHAR(100) NOT NULL,
@@ -130,7 +121,7 @@ CREATE TABLE audit_logs (
 );
 
 -- AOP Performance Log Table (Monitors Service Execution Times)
-CREATE TABLE performance_logs (
+CREATE TABLE IF NOT EXISTS performance_logs (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     class_name VARCHAR(150) NOT NULL,
     method_name VARCHAR(100) NOT NULL,
